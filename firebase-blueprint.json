@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator document used for RBAC verification",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Super Admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "StoreProfile": {
+      "title": "StoreProfile",
+      "description": "Parent store configuration, cash register snapshot, and sequence counters",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "gstin": { "type": "string", "maxLength": 40 },
+        "fssaiNo": { "type": "string", "maxLength": 40 },
+        "defaultGstRate": { "type": "number" },
+        "printerWidth": { "type": "string", "enum": ["58mm", "80mm", "A4"] },
+        "receiptFooter": { "type": "string", "maxLength": 200 },
+        "paytmUpiId": { "type": "string", "maxLength": 80 },
+        "sliceUpiId": { "type": "string", "maxLength": 80 },
+        "lowStockDefaultThreshold": { "type": "number" },
+        "cashRegister": { "type": "object" },
+        "nextInvoiceSeq": { "type": "number" },
+        "nextPurchaseSeq": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "storeName",
+        "location",
+        "phone",
+        "gstin",
+        "fssaiNo",
+        "defaultGstRate",
+        "printerWidth",
+        "receiptFooter",
+        "paytmUpiId",
+        "sliceUpiId",
+        "lowStockDefaultThreshold",
+        "cashRegister",
+        "nextInvoiceSeq",
+        "nextPurchaseSeq",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Retail and wholesale product catalog item with EAN-13 barcode and stock",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameBn": { "type": "string", "maxLength": 140 },
+        "barcode": { "type": "string", "maxLength": 32, "pattern": "^[0-9]{8,32}$" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "wholesalePrice": { "type": "number" },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "category": { "type": "string", "maxLength": 60 },
+        "unit": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "nameEn",
+        "nameBn",
+        "barcode",
+        "purchasePrice",
+        "sellingPrice",
+        "wholesalePrice",
+        "stock",
+        "minStock",
+        "category",
+        "unit",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Completed physical store POS invoice with payment and optional manual UPI verification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "priceMode": { "type": "string", "enum": ["retail", "wholesale"] },
+        "partyType": { "type": "string", "enum": ["walkin", "customer", "retailer"] },
+        "partyId": { "type": "string", "maxLength": 128 },
+        "partyName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "itemDiscountTotal": { "type": "number" },
+        "offerDiscountTotal": { "type": "number" },
+        "appliedOffers": { "type": "array" },
+        "gstEnabled": { "type": "boolean" },
+        "gstRate": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "estimatedProfit": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Paytm", "Slice", "Split", "Udhaar"] },
+        "cashPaid": { "type": "number" },
+        "onlinePaid": { "type": "number" },
+        "udhaarAdded": { "type": "number" },
+        "changeReturned": { "type": "number" },
+        "upiProvider": { "type": "string", "maxLength": 20 },
+        "utrReference": { "type": "string", "maxLength": 64 },
+        "upiVerificationStatus": { "type": "string", "enum": ["Pending", "Verified", "Flagged", "None"] },
+        "cashierRole": { "type": "string", "maxLength": 40 },
+        "cashierName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "invoiceNumber",
+        "createdAtIso",
+        "priceMode",
+        "partyType",
+        "partyName",
+        "items",
+        "subtotal",
+        "itemDiscountTotal",
+        "offerDiscountTotal",
+        "appliedOffers",
+        "gstEnabled",
+        "gstRate",
+        "gstAmount",
+        "grandTotal",
+        "estimatedProfit",
+        "paymentMode",
+        "cashPaid",
+        "onlinePaid",
+        "udhaarAdded",
+        "changeReturned",
+        "upiVerificationStatus",
+        "cashierRole",
+        "cashierName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered customer account with private PII and credit ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 200 },
+        "dueBalance": { "type": "number" },
+        "ledger": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "mobile", "address", "dueBalance", "ledger", "createdAt", "updatedAt"]
+    },
+    "Retailer": {
+      "title": "Retailer",
+      "description": "Wholesale retailer account with credit limit, tier, and private PII",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 200 },
+        "priceTier": { "type": "string", "enum": ["Standard Wholesale", "Bulk Tier A", "VIP Distributor"] },
+        "creditLimit": { "type": "number" },
+        "dueBalance": { "type": "number" },
+        "ledger": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessName", "contactName", "mobile", "address", "priceTier", "creditLimit", "dueBalance", "ledger", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Wholesale supplier account with optional GSTIN and payable ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "gstin": { "type": "string", "maxLength": 40 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 200 },
+        "dueBalance": { "type": "number" },
+        "ledger": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "companyName", "gstin", "mobile", "address", "dueBalance", "ledger", "createdAt", "updatedAt"]
+    },
+    "PurchaseRecord": {
+      "title": "PurchaseRecord",
+      "description": "Inventory purchase entry from a supplier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purchaseNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 40 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Credit"] },
+        "notes": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "purchaseNo", "date", "supplierId", "supplierName", "items", "totalAmount", "paidAmount", "dueAmount", "paymentMode", "notes", "createdAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Physical store operational expense record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "category", "title", "amount", "paymentMode", "note", "createdAt"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Store promotional discount rule (percentage, fixed, or BOGO)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["percentage", "fixed", "bogo"] },
+        "value": { "type": "number" },
+        "minBillAmount": { "type": "number" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "type", "value", "minBillAmount", "active", "description", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable inventory stock movement entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["sale", "purchase", "stock_in", "stock_out", "damaged", "return_good", "return_damaged"] },
+        "quantityChange": { "type": "number" },
+        "previousStock": { "type": "number" },
+        "newStock": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "productId", "productName", "type", "quantityChange", "previousStock", "newStock", "reason", "actorRole", "createdAt"]
+    },
+    "ReturnRecord": {
+      "title": "ReturnRecord",
+      "description": "Counter return and refund record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "billId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "partyName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "totalRefund": { "type": "number" },
+        "refundMode": { "type": "string", "enum": ["Cash", "UPI", "Udhaar Adjustment"] },
+        "reason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "billId", "invoiceNumber", "partyName", "items", "totalRefund", "refundMode", "reason", "createdAt"]
+    },
+    "NoteItem": {
+      "title": "NoteItem",
+      "description": "Shop task or reminder note",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["Shop Task", "Stock Order", "Payment Follow-up", "General"] },
+        "pinned": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "content", "category", "pinned", "completed", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Scheduled payment or shop reminder on calendar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "time": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["Payment Due", "Supplier Delivery", "Shop Reminder", "Tax / Bill"] },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 240 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "time", "title", "type", "note", "completed", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Store staff roster entry with role",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Super Admin", "Manager", "Cashier", "Stock Manager", "Accountant"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "role", "phone", "active", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable POS audit trail record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 60 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "timestamp", "actorName", "actorRole", "action", "entityType", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator records (read-only for verified admins, no client self-escalation)"
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/StoreProfile" },
+      "description": "Parent store profile, settings, cash register, and invoice/purchase sequence counters keyed by owner UID"
+    },
+    "/stores/{storeId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store product catalog with prices, stock, and EAN-13 barcodes"
+    },
+    "/stores/{storeId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Store retail and wholesale POS invoices"
+    },
+    "/stores/{storeId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Private customer accounts and Udhaar ledgers (PII strictly owner/admin only)"
+    },
+    "/stores/{storeId}/retailers/{retailerId}": {
+      "schema": { "$ref": "#/entities/Retailer" },
+      "description": "Private wholesale retailer accounts and Udhaar ledgers"
+    },
+    "/stores/{storeId}/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Private supplier accounts and payable ledgers"
+    },
+    "/stores/{storeId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseRecord" },
+      "description": "Supplier purchase entries"
+    },
+    "/stores/{storeId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Daily shop expense records"
+    },
+    "/stores/{storeId}/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Active and paused store offers"
+    },
+    "/stores/{storeId}/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable stock movement audit log"
+    },
+    "/stores/{storeId}/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRecord" },
+      "description": "Counter return and refund records"
+    },
+    "/stores/{storeId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteItem" },
+      "description": "Pinned shop notes and task reminders"
+    },
+    "/stores/{storeId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Shop calendar reminders and payment due dates"
+    },
+    "/stores/{storeId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Private store staff roster (PII strictly owner/admin only)"
+    },
+    "/stores/{storeId}/auditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable store audit trail"
+    }
+  }
+}

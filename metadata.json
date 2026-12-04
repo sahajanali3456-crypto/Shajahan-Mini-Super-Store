@@ -1,0 +1,6 @@
+{
+  "name": "Shajahan Mini Super Store POS",
+  "description": "Offline-first mobile retail POS billing, inventory, EAN-13 barcode, UPI QR, and shop management PWA for Shajahan Mini Super Store, Jathigram, West Bengal.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
